@@ -4,7 +4,7 @@ Please refer to the instructions on [the grappa-tracer-backport project](https:/
 
 ## Starting...
 
-**Recall**: you need the latest JRE from Oracle (1.8u25).
+**Recall**: you need at least Oracle JRE 1.8u25.
 
 When you have downloaded the "binary jar", launch it by either double clicking on it (if your OS has linked jar files to your Java executable) or, at the command line:
 
@@ -15,15 +15,19 @@ $ java -jar grappa-debugger-x.y.z-lib.jar
 
 You will be greeted with this window:
 
-![Events view](http://i58.tinypic.com/20i6ryv.png)
+![Events view](http://i.imgur.com/oqmYv2d.png)
 
 As the initial window instructs, use the `File` menu then `Load file` menu entry to load your trace file.
 
-The first window you will be greeted with is the parse tree:
+When you have opened the trace file, the debugger will create a H2 database and inject the data from your trace file in it. If the load is not complete yet, the application is still usable, and you have the option to refresh the statistics:
 
-![Parse tree](http://i.imgur.com/YbI2nU1.png)
+![Refresh](http://i.imgur.com/y2ykDWV.png)
 
-It is collapsed at first; you can expand the parts you want, and when you select a rule, information will appear on the lower left part while the right part will be updated to show three zones of text:
+The parse tree tab, which is the leftmost tab, will only display the tree once the load is complete:
+
+![Parse tree](http://i.imgur.com/1nAa3eh.png)
+
+It is collapsed at first; you can expand the parts you want (note that nodes are loaded lazily), and when you select a node, information will appear on the lower left part while the right part will be updated to show three zones of text:
 
 * the text already processed at that point (appears gray);
 * the text matched by the rule, if the rule matches, surrounded by arrows;
@@ -31,30 +35,21 @@ It is collapsed at first; you can expand the parts you want, and when you select
 
 Note that the text will automatically scroll to the matched point; also, if the match is empty, an [empty set character](http://www.fileformat.info/info/unicode/char/2205/index.htm) will appear instead, and if the match fails, a [ballot box](http://www.fileformat.info/info/unicode/char/2612/index.htm) will appear instead.
 
-Example:
-
-![Parse tree, 2](http://i.imgur.com/Ihi2QsT.png)
-
-The second tab contains general statistics about rules: their success ratio (counting empty matches), the number of invocations etc.
+The second tab contains statistics about the rules: how many rules have been recorded, their class, their type (actions, predicates, composite matchers or terminal matchers), plus general information about the parsing process.
 
 Example:
 
-![Rule statistics](http://i.imgur.com/ueeBlEc.png)
+![Rule statistics](http://i.imgur.com/u6G0mQC.png)
 
-The third tab contains statistics about the matcher classes and what matchers use them:
+The third tab contains statistics about the matches themselves: success rates, empty matches, non empty matches, and the total number of nodes in the parse tree:
 
-![Class statistics](http://i.imgur.com/k6OY18G.png)
+![Class statistics](http://i.imgur.com/Bwq7uAP.png)
 
-Note that there are 4 types of matcher classes:
+Finally, the fourth and last screen contains a graph which shows the depth of the parse tree by line. Only the matchers which were active for this line are considered:
 
-* `TERMINAL`: those rules are terminals as defined by formal grammars; this means that they do not delegate to any other rules.
-* `COMPOSITE`: those rules delegate to other rules before announcing a match success or failure.
-* `PREDICATE`: those rules also delegate to other rules before announcing a match success or failure. Unlike a composite rule, however, those are guaranteed to not touch the parsing context (stack etc) for the next rules, and always match empty.
-* `ACTION`: those rules are what grappa/parboiled calls actions, that is methods/expressions/etc returning booleans.
+![Events tab](http://i.imgur.com/esYb3K2.png)
 
-Finally, the fourth and last screen contains _all_ the parsing events; they are double the number of rule invocations, since captured events include before the rule invocation takes place. Please note that the overhead of invoking the callbacks before and after the match are included in these times; a real run will be faster. There are plans in grappa 2.0.x to improve the accuracy of those measurements:
-
-![Events tab](http://i.imgur.com/333812D.png)
+You have the option to display either 10, 25 or 50 lines at a time.
 
 ## That's all folks...
 
